@@ -73,3 +73,46 @@ export const registerForEvent = async (req, res) => {
     res.status(500).json({ msg: "Registration failed" });
   }
 };
+
+export const createFest = async (req, res) => {
+  const fest = await Event.create({
+    ...req.body,
+    type: "MAIN",
+    createdBy: req.user.userId
+  });
+
+  res.status(201).json(fest);
+};
+
+export const createSubEvents = async (req,res) => {
+  const {festId} = req.params;
+
+  const fest = await Event.findById(festId);
+
+  if(!fest || fest.type !== "MAIN"){
+    return res.status(400).json({msg: "Invalid fest"});
+  }
+
+  const subEvent = await Event.create({
+    ...req.body,
+    type: "SUB",
+    parentEvent: festId,
+    createdBy: req.user.userId
+  });
+
+  res.status(201).json(subEvent);
+};
+
+export const getFestWithEvents = async (req, res) => {
+  const fest = await Event.findById(req.params.festId);
+
+  if(!fest || fest.type !== "MAIN"){
+    return res.status(400).json({msg: "Invalid fest id"});
+  }
+
+  const events = await Event.find({
+    parentEvent: fest._id
+  }).select("title date venue");
+
+  res.json({fest, events});
+}

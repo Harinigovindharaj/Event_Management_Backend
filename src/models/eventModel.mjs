@@ -17,6 +17,16 @@ const eventSchema = new mongoose.Schema(
             type: String,
             required: true 
         },
+        type: {
+            type: String,
+            enum: ["MAIN", "SUB"],
+            default: "SUB"
+        },
+        parentEvent: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Event",
+            default: null
+        },
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
@@ -31,6 +41,18 @@ const eventSchema = new mongoose.Schema(
         registrationsCount: {
             type: Number,
             default: 0
+        },
+        isTeamEvent: {
+            type: Boolean,
+            default: false
+        },
+        minTeamSize: {
+            type: Number,
+            default: 1
+        },
+        maxTeamSize: {
+            type: Number,
+            default: 1
         }
     },
     {timestamps: true} 
